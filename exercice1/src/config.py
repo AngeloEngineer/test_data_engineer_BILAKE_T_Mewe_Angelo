@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 
 
 class ErreurConfiguration(Exception):
@@ -20,3 +21,10 @@ def chaine_connexion():
         f"user={lire_variable('POSTGRES_USER')} "
         f"password={lire_variable('POSTGRES_PASSWORD')}"
     )
+
+def dossier_inbox():
+    return Path(os.environ.get("INBOX_DIR", "/app/inbox"))
+
+
+def dossier_donnees():
+    return Path(os.environ.get("DONNEES_DIR", "/app/donnees"))

@@ -1,6 +1,4 @@
 -- core : référentiels
-
-
 CREATE TABLE IF NOT EXISTS core.marches (
     code_marche  TEXT PRIMARY KEY,
     nom_marche   TEXT NOT NULL,
@@ -28,6 +26,7 @@ CREATE TABLE IF NOT EXISTS core.ingestion_fichiers (
     horodatage          TIMESTAMPTZ NOT NULL DEFAULT now(),
     lignes_lues         INTEGER NOT NULL DEFAULT 0,
     doublons_ecartes    INTEGER NOT NULL DEFAULT 0,
+    versions_ecartees   INTEGER NOT NULL DEFAULT 0,
     lignes_rejetees     INTEGER NOT NULL DEFAULT 0,
     lignes_acceptees    INTEGER NOT NULL DEFAULT 0,
     releves_inseres     INTEGER NOT NULL DEFAULT 0,
