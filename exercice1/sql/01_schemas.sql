@@ -1,0 +1,4 @@
+-- Trois schémas : données brutes, données validées, lignes rejetées
+CREATE SCHEMA IF NOT EXISTS staging;
+CREATE SCHEMA IF NOT EXISTS core;
+CREATE SCHEMA IF NOT EXISTS quarantaine;

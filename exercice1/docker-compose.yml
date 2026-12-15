@@ -1,0 +1,29 @@
+services:
+  db:
+    image: postgres:16
+    env_file: .env
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # scripts exécutés une seule fois, à la création du volume, dans l'ordre alphabétique
+      - ./sql/01_schemas.sql:/docker-entrypoint-initdb.d/01_schemas.sql:ro
+      - ./sql/02_tables.sql:/docker-entrypoint-initdb.d/02_tables.sql:ro
+      - ./sql/03_vues.sql:/docker-entrypoint-initdb.d/03_vues.sql:ro
+    healthcheck:
+      # -h 127.0.0.1 : force une connexion TCP, que le serveur temporaire d'initialisation n'accepte pas
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  ingestion:
+    build: .
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./inbox:/app/inbox
+      - ./donnees:/app/donnees:ro
+
+volumes:
+  pgdata:
