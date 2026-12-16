@@ -16,6 +16,17 @@ services:
       timeout: 3s
       retries: 10
     restart: unless-stopped
+  
+  ingest:
+    build: ./ingest
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+    ports:
+      - "127.0.0.1:${INGEST_PORT}:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
 
 volumes:
   pgdata:
