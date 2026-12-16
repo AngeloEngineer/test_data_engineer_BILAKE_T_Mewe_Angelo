@@ -2,24 +2,49 @@
 
 Ce pipeline charge dans PostgreSQL, mois après mois, des relevés de prix de marchés agricoles.
 Il nettoie les données, garde la trace de tout ce qui est rejeté, et peut être relancé sans risque.
-Seuls Docker et Docker Compose sont nécessaires.
 
-## Démarrage
+## Prérequis et environnement
 
-Premier lancement (le fichier d'octobre) :
+À installer : **Git**, **Docker** et **Docker Compose v2 ou plus récent** (la commande `docker compose`, sans tiret). Rien d'autre : Python et PostgreSQL tournent dans les conteneurs.
+
+| | |
+|---|---|
+| Poste de développement | Linux : Pop!_OS 24.04 LTS |
+| Outils utilisés | Docker 29.9.0, Docker Compose 5.7.1, Git 2.43.0, Python 3.12.3 (notebook de profilage) |
+| Dans les conteneurs | Python 3.12, PostgreSQL 16, `psycopg` 3 (version 3.2 ou plus) |
+| Linux, macOS | les commandes ci-dessous s'utilisent telles quelles dans un terminal |
+| Windows | les mêmes commandes dans un terminal **WSL 2** ou **Git Bash**, avec Docker Desktop lancé (non testé sous Windows) |
+
+## Démarrage rapide
+
+Récupérer le dépôt, puis, depuis le dossier `exercice1` :
 
 ```bash
-cd exercice1
-cp .env.example .env                              # puis changer le mot de passe si on veut
+git clone https://github.com/AngeloEngineer/test_data_engineer_BILAKE_T_Mewe_Angelo.git
+cd test_data_engineer_BILAKE_T_Mewe_Angelo/exercice1
+cp .env.example .env
 cp donnees/releves_prix_2026-10.csv inbox/
 docker compose up -d --build
-docker compose logs ingestion
+docker compose logs -f ingestion
 ```
 
-`up` démarre PostgreSQL, attend qu'elle réponde vraiment, crée les schémas et les tables, puis lance l'ingestion une fois.
-Les logs sont des lignes JSON : une par événement, avec les compteurs de chaque fichier.
+`up` construit l'image, démarre PostgreSQL, attend qu'elle réponde vraiment, crée les schémas et les tables, puis lance l'ingestion une fois.
+Les logs sont des lignes JSON : une par événement, avec les compteurs de chaque fichier. La commande `logs -f` se termine quand l'ingestion est finie.
+Le mot de passe par défaut de `.env.example` convient pour un essai local.
 
-Dépôts suivants :
+Variante PowerShell (Windows), pour cette étape seulement :
+
+```powershell
+cd exercice1
+Copy-Item .env.example .env
+Copy-Item donnees\releves_prix_2026-10.csv inbox\
+docker compose up -d --build
+docker compose logs -f ingestion
+```
+
+## Charger les mois suivants
+
+Un dépôt à la fois, comme les fichiers arrivent :
 
 ```bash
 cp donnees/releves_prix_2026-11.csv inbox/
@@ -27,13 +52,24 @@ docker compose run --rm ingestion
 ```
 
 La même commande sert pour décembre, et pour un rejeu : un fichier déjà chargé est ignoré, même renommé.
+Pour charger les trois mois d'un coup depuis un dossier neuf (après `cp .env.example .env`) :
+
+```bash
+for mois in 10 11 12; do
+  cp donnees/releves_prix_2026-$mois.csv inbox/
+  docker compose run --rm ingestion
+done
+```
+
 Pour repartir de zéro : `docker compose down -v`.
 
-Chiffres de contrôle :
+## Chiffres de contrôle
 
 ```bash
 docker compose exec -T db sh -c 'psql -P pager=off -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < sql/99_controles.sql
 ```
+
+La redirection `<` suppose un terminal Linux, macOS, WSL ou Git Bash.
 
 ## Vérification depuis un dépôt cloné
 
@@ -44,7 +80,21 @@ cd exercice1
 ./scripts/verifier_from_scratch.sh
 ```
 
-Le script clone le dépôt dans un dossier temporaire, charge les trois fichiers dans l'ordre, rejoue le chargement, puis compare à des valeurs attendues : 3 000 relevés valides, 88 rejets, 45 doublons écartés, 75 versions corrigées, 3 fichiers chargés sans échec. Il utilise un nom de projet Docker distinct (`verif_exercice1`) et supprime ses conteneurs et ses volumes à la fin. La base de travail n'est pas touchée.
+Si le droit d'exécution n'est pas conservé (clone sous Windows), la forme suivante fonctionne dans tous les cas :
+
+```bash
+bash scripts/verifier_from_scratch.sh
+```
+
+Le script clone la version publiée sur GitHub dans un dossier temporaire, charge les trois fichiers dans l'ordre, rejoue le chargement, puis compare à des valeurs attendues : 3 000 relevés valides, 88 rejets, 45 doublons écartés, 75 versions corrigées, 3 fichiers chargés sans échec.
+Il utilise un nom de projet Docker distinct (`verif_exercice1`) et supprime ses conteneurs et ses volumes à la fin. La base de travail n'est pas touchée.
+
+## En cas de problème
+
+- `permission denied` sur Docker (Linux) : ajouter l'utilisateur au groupe `docker`, ou préfixer les commandes par `sudo`.
+- `docker compose` introuvable : installer Docker Compose (v2 ou plus récent). L'ancienne commande `docker-compose` n'est pas compatible.
+- Windows : Docker Desktop doit être lancé, avec le moteur WSL 2. Un fichier `.gitattributes` impose les fins de ligne Unix aux scripts. Si le script `.sh` échoue malgré tout avec une erreur sur `\r`, lancer `git config --global core.autocrlf input`, puis recloner le dépôt.
+- Le chargement semble ignoré ou vide : `docker compose down -v`, puis recommencer depuis le démarrage rapide.
 
 ## Architecture
 
@@ -148,8 +198,8 @@ Un rejeu ne change rien : ni le journal, ni les tables.
 ## Réponses aux questions de réflexion
 
 **1. Pourquoi reconnaître un fichier par son contenu plutôt que par son nom ? Quelle limite ?**
-Un fichier renommé, ou déposé une deuxième fois, aurait été rechargé si on s'était fié au nom.
-L'empreinte SHA-256 identifie le contenu exact : on ignore le fichier sans rien écrire.
+Un fichier renommé, ou déposé une deuxième fois, aurait été rechargé si le nom avait servi de critère.
+L'empreinte SHA-256 identifie le contenu exact : le fichier est ignoré sans rien écrire.
 La limite : le moindre octet de différence change l'empreinte. Le même contenu réexporté (autre encodage, une ligne de plus, lignes dans un autre ordre) est considéré comme un nouveau fichier.
 Les relevés ne seraient pas dupliqués pour autant : l'upsert sur `releve_id` ne remplace une ligne que par une version plus récente. Mais le journal et le staging contiendraient un fichier de plus.
 
@@ -169,16 +219,13 @@ La vue `v_alertes_hausse` signale déjà les hausses mensuelles de plus de 15 %.
 
 ## Limites connues
 
-- Médiane calculée sur le fichier : fragile sur un lot qui contient peu de lignes pour un produit et un mois (les 60 corrections de novembre dans le fichier de décembre).
+- Médiane calculée sur le fichier : fragile sur un lot qui contient peu de lignes pour un produit et un mois 
+- Décembre est un mois partiel (694 lignes lues) : sa variation mensuelle compare un mois incomplet à des mois pleins. La vue `v_alertes_hausse` ne contient aucune alerte sur ces données.
 - Une correction invalide est mise en quarantaine, et l'ancienne version valide reste en base. Aucun cas dans les données.
 - Un fichier est refusé en entier si son en-tête est faux, si une ligne n'a pas le bon nombre de champs, si un `releve_id` est vide, si une `date_saisie` est illisible ou si une devise est inconnue. Aucun cas dans les données.
 - Le fichier est lu en entier en mémoire : adapté à quelques milliers de lignes, pas à des millions.
-- On s'arrête au premier fichier en échec. Chaque tentative échouée ajoute une ligne `echec` au journal.
+- Le traitement s'arrête au premier fichier en échec. Chaque tentative échouée ajoute une ligne `echec` au journal.
 - Devise vide interprétée comme XOF : c'est une hypothèse, vérifiée indirectement par l'ordre de grandeur des prix.
 - Rattachement des variantes de produit (`Maïs blanc`, `Petit mil`, `Gari blanc`, `Haricot`, `Tomate`) : choix discutable, facile à inverser dans `src/nettoyage.py`.
 - Aucun test automatique. Aucun bonus n'est réalisé.
 
-## Pour aller plus loin
-
-- `notebooks/profilage_et_regles_de_nettoyage.ipynb` : l'observation des données et la justification de chaque règle.
-- `DECISIONS.md` : les choix dans l'ordre où ils ont été faits, avec ce qui a été écarté.

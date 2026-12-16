@@ -4,7 +4,7 @@
 set -euo pipefail
 
 DEPOT="${1:-https://github.com/AngeloEngineer/test_data_engineer_BILAKE_T_Mewe_Angelo.git}"
-DOSSIER="$(mktemp -d)"
+DOSSIER="$(mktemp -d "$HOME/verif_exercice1.XXXXXX")"
 export COMPOSE_PROJECT_NAME=verif_exercice1     # base séparée : la base de travail n'est pas touchée
 
 nettoyer() {
