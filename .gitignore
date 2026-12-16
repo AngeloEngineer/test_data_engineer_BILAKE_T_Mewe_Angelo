@@ -1,0 +1,10 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+*.log
+pgdata/
+exercice2/data/*
+!exercice2/data/.gitkeep
