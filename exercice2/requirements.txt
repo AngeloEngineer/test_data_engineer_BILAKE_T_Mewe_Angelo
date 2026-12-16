@@ -1,0 +1,4 @@
+pandas>=2.1
+ipykernel
+notebook
+ 
