@@ -55,7 +55,7 @@ Il fallait fixer l'image Python, la base et le pilote.
 ### Configuration et secrets
 tout passe par des variables d'environnement lues dans `.env`. `.env.example` est versionné avec des valeurs factices, `.env` est ignoré par Git. Un volume nommé garde les données de la base. On va eviter de codr endure certaines variables secretes
 
-### 2.6 Création des tables
+### Création des tables
 - les tables doivent exister avant la première ingestion.
 - les scripts `sql/01`, `sql/02` et `sql/03` sont montés un par un dans `docker-entrypoint-initdb.d`. Ils s'exécutent à la première création du volume. Pour les rejouer : `docker compose down -v`.
 - **Écarté :** monter tout le dossier , conséquence: il aurait exécuté aussi `99_controles.sql` ; créer les tables depuis Python (on mélangerait infrastructure et logique d'ingestion).
