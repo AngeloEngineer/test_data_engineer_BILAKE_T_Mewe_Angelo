@@ -28,5 +28,14 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  processor:
+    build: ./processor
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
 volumes:
   pgdata:
