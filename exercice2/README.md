@@ -8,6 +8,18 @@ Dans notre projet ici c'st le format unique et commun dans lequel on convertit t
 
 Documents associés : [ARCHITECTURE.md](ARCHITECTURE.md) et [DECISIONS.md](DECISIONS.md) .
 
+## Prérequis et environnement
+
+À installer : **Git**, **Docker** et **Docker Compose v2 ou plus récent** (la commande `docker compose`, sans tiret). Rien d'autre : Python et PostgreSQL tournent dans les conteneurs.
+
+| | |
+|---|---|
+| Poste de développement | Linux : Pop!_OS 24.04 LTS |
+| Outils utilisés | Docker 29.9.0, Docker Compose 5.7.1, Git 2.43.0, Python 3.12.3 (notebook de profilage) |
+| Dans les conteneurs | Python 3.12, PostgreSQL 16, `psycopg` 3 (version 3.2 ou plus) |
+| Linux, macOS | les commandes ci-dessous s'utilisent telles quelles dans un terminal |
+| Windows | les mêmes commandes dans un terminal **WSL 2** ou **Git Bash**, avec Docker Desktop lancé (non testé sous Windows) |
+
 ## 1. Démarrage pas à pas
 
 Prérequis : Docker avec Compose, Python 3.
