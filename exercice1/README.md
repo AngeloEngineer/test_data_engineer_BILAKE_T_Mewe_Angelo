@@ -113,15 +113,14 @@ Le fonctionnement du programme et l'histoire de ses choix sont dans `DECISIONS.m
 
 ```
 exercice1/
-├── docker-compose.yml      PostgreSQL + ingestion
-├── Dockerfile              image de l'ingestion (Python 3.12)
-├── .env.example            variables à copier dans .env
-├── donnees/                fichiers fournis (relevés, marchés, conversions)
-├── inbox/                  dossier de dépôt, monté dans le conteneur
-├── sql/                    schémas, tables, vues, requêtes de contrôle
-├── src/                    main, config, journalisation, lecture, nettoyage, chargement
-├── notebooks/              profilage des données et règles de nettoyage
-└── docs/                   schéma de main.py
+├── docker-compose.yml, Dockerfile, .env.example, requirements.txt
+├── donnees/      fichiers fournis, versionnés car la démonstration en dépend
+├── inbox/        dossier de dépôt, monté dans le conteneur
+├── sql/          01_schemas, 02_tables, 03_vues, 99_controles
+├── src/          main et cinq modules
+├── scripts/      vérification depuis un clone neuf
+├── notebooks/    profilage et règles de nettoyage
+└── docs/         schéma de main.py
 ```
 
 ## Règles de nettoyage
